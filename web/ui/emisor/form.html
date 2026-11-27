@@ -5,6 +5,10 @@
         <p>Datos fiscales y comerciales de la empresa</p>
     </div>
 
+    <p class="form-required-note">
+        Los campos marcados <span class="clay-label-optional">(opcional)</span> pueden completarse más adelante.
+    </p>
+
     <form hx-post="/app/emisores/view/save"
           hx-target="#main-content"
           th:object="${emisor}"
@@ -12,6 +16,12 @@
 
         <input type="hidden" th:field="*{id}">
         <input type="hidden" th:field="*{configuracion.id}">
+
+        <section class="form-section" aria-labelledby="sec-datos-fiscales">
+        <h3 class="form-section-title" id="sec-datos-fiscales">
+            <span class="fa fa-id-card-o" aria-hidden="true"></span>
+            Datos fiscales
+        </h3>
 
         <!-- RUC + DV / Código -->
         <div class="grid-2">
@@ -26,6 +36,8 @@
                     <input type="number" th:field="*{rucDv}"
                            class="clay-input dv-input"
                            placeholder="0" min="0" max="9"
+                           inputmode="numeric"
+                           aria-label="Dígito verificador"
                            th:readonly="${readOnly}" required>
                 </div>
             </div>
@@ -49,7 +61,7 @@
 
         <!-- Nombre Fantasía -->
         <div class="clay-field">
-            <label class="clay-label">Nombre Fantasía</label>
+            <label class="clay-label">Nombre Fantasía <span class="clay-label-optional">(opcional)</span></label>
             <input type="text" th:field="*{nombreFantasia}"
                    class="clay-input"
                    placeholder="Nombre comercial"
@@ -81,6 +93,14 @@
                        th:readonly="${readOnly}" required>
             </div>
         </div>
+
+        </section>
+
+        <section class="form-section" aria-labelledby="sec-direccion">
+        <h3 class="form-section-title" id="sec-direccion">
+            <span class="fa fa-map-marker" aria-hidden="true"></span>
+            Dirección y contacto
+        </h3>
 
         <!-- Dirección + N° Casa -->
         <div class="grid-direccion">
@@ -156,20 +176,28 @@
         <!-- Teléfono + Email -->
         <div class="grid-2">
             <div class="clay-field">
-                <label class="clay-label">Teléfono</label>
+                <label class="clay-label">Teléfono <span class="clay-label-optional">(opcional)</span></label>
                 <input type="tel" th:field="*{telefono}"
                        class="clay-input"
                        placeholder="021 123456"
                        th:readonly="${readOnly}">
             </div>
             <div class="clay-field">
-                <label class="clay-label">Email</label>
+                <label class="clay-label">Email <span class="clay-label-optional">(opcional)</span></label>
                 <input type="email" th:field="*{email}"
                        class="clay-input"
                        placeholder="contacto@empresa.com"
                        th:readonly="${readOnly}">
             </div>
         </div>
+
+        </section>
+
+        <section class="form-section" aria-labelledby="sec-actividad">
+        <h3 class="form-section-title" id="sec-actividad">
+            <span class="fa fa-briefcase" aria-hidden="true"></span>
+            Actividad económica
+        </h3>
 
         <!-- Actividad Económica -->
         <div class="grid-actividad">
@@ -189,12 +217,14 @@
             </div>
         </div>
 
+        </section>
+
         <!-- Configuración SIFEN -->
-        <div class="form-section-sifen">
-            <h4 class="section-title">
-                <span class="fa fa-cog"></span>
+        <section class="form-section-sifen" aria-labelledby="sec-sifen">
+            <h3 class="section-title" id="sec-sifen">
+                <span class="fa fa-cog" aria-hidden="true"></span>
                 Configuración Técnica SIFEN
-            </h4>
+            </h3>
 
             <div class="grid-3">
                 <div class="clay-field">
@@ -207,14 +237,14 @@
                     </select>
                 </div>
                 <div class="clay-field">
-                    <label class="clay-label">ID CSC (SET)</label>
+                    <label class="clay-label">ID CSC (SET) <span class="clay-label-optional">(opcional)</span></label>
                     <input type="text" th:field="*{configuracion.idCsc}"
                            class="clay-input"
                            placeholder="0001"
                            th:readonly="${readOnly}">
                 </div>
                 <div class="clay-field">
-                    <label class="clay-label">CSC</label>
+                    <label class="clay-label">CSC <span class="clay-label-optional">(opcional)</span></label>
                     <input type="text" th:field="*{configuracion.csc}"
                            class="clay-input"
                            th:readonly="${readOnly}">
@@ -223,14 +253,14 @@
 
             <div class="grid-2">
                 <div class="clay-field">
-                    <label class="clay-label">API Token (Seguridad)</label>
+                    <label class="clay-label">API Token (Seguridad) <span class="clay-label-optional">(opcional)</span></label>
                     <input type="text" th:field="*{configuracion.apiToken}"
                            class="clay-input"
                            placeholder="token api"
                            th:readonly="${readOnly}">
                 </div>
             </div>
-        </div>
+        </section>
 
         <!-- Acciones -->
         <div class="form-actions-row">

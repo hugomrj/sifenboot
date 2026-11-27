@@ -9,13 +9,13 @@
     <title>Sifenboot · Dashboard</title>
 
     <!-- Fuente display de Clay -->
-    <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/fonts.css">
 
     <!-- Font Awesome 4.7 (usado por theme switcher y botones) -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="/css/vendor/font-awesome/css/font-awesome.min.css">
 
     <!-- Choices.js -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css" />
+    <link rel="stylesheet" href="/css/vendor/choices/choices.min.css" />
 
     <!-- Clay CSS (librería) -->
     <link rel="stylesheet" th:href="@{/css/clay.css}" href="/css/clay.css">
@@ -27,7 +27,7 @@
     <script th:src="@{/js/htmx.min.js}" src="/js/htmx.min.js"></script>
 
     <!-- Choices.js -->
-    <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+    <script src="/js/vendor/choices/choices.min.js"></script>
 
     <!-- Scripts propios -->
     <script th:src="@{/js/clay-theme.js}" defer></script>
@@ -55,7 +55,8 @@
 
 <header class="top-navbar">
     <div class="navbar-left">
-        <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú"
+                aria-expanded="false" aria-controls="sidebar">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
                  stroke="currentColor" stroke-width="2">
                 <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -72,7 +73,8 @@
         <button type="button"
                 class="clay-btn clay-btn--icon"
                 id="quickTheme"
-                aria-label="Cambiar modo claro/oscuro">
+                aria-label="Activar modo oscuro"
+                aria-pressed="false">
             <span class="fa fa-moon-o" id="qtIcon"></span>
         </button>
 
@@ -81,33 +83,36 @@
             <button type="button"
                     class="clay-btn clay-btn--icon"
                     id="quickStyle"
-                    aria-label="Cambiar paleta de colores">
+                    aria-label="Cambiar paleta de colores"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    aria-controls="styleMenu">
                 <span class="fa fa-paint-brush"></span>
             </button>
 
-            <div class="clay-theme-menu" id="styleMenu" role="menu">
-                <button class="clay-theme-menu-item" data-style="teal" role="menuitem">
-                    <span class="clay-theme-dot" style="background:#0e7c76"></span>
+            <div class="clay-theme-menu" id="styleMenu" role="menu" aria-labelledby="quickStyle">
+                <button class="clay-theme-menu-item" data-style="teal" role="menuitemradio" aria-checked="false">
+                    <span class="clay-theme-dot" aria-hidden="true" style="background:#0e7c76"></span>
                     Teal Clay
                 </button>
-                <button class="clay-theme-menu-item" data-style="blue" role="menuitem">
-                    <span class="clay-theme-dot" style="background:#2563eb"></span>
+                <button class="clay-theme-menu-item" data-style="blue" role="menuitemradio" aria-checked="false">
+                    <span class="clay-theme-dot" aria-hidden="true" style="background:#2563eb"></span>
                     Blue Soft
                 </button>
-                <button class="clay-theme-menu-item" data-style="violet" role="menuitem">
-                    <span class="clay-theme-dot" style="background:#7c3aed"></span>
+                <button class="clay-theme-menu-item" data-style="violet" role="menuitemradio" aria-checked="false">
+                    <span class="clay-theme-dot" aria-hidden="true" style="background:#7c3aed"></span>
                     Violet Mist
                 </button>
-                <button class="clay-theme-menu-item" data-style="rose" role="menuitem">
-                    <span class="clay-theme-dot" style="background:#b8324a"></span>
+                <button class="clay-theme-menu-item" data-style="rose" role="menuitemradio" aria-checked="false">
+                    <span class="clay-theme-dot" aria-hidden="true" style="background:#b8324a"></span>
                     Rose Clay
                 </button>
-                <button class="clay-theme-menu-item" data-style="amber" role="menuitem">
-                    <span class="clay-theme-dot" style="background:#92600a"></span>
+                <button class="clay-theme-menu-item" data-style="amber" role="menuitemradio" aria-checked="false">
+                    <span class="clay-theme-dot" aria-hidden="true" style="background:#92600a"></span>
                     Amber Sand
                 </button>
-                <button class="clay-theme-menu-item" data-style="grey" role="menuitem">
-                    <span class="clay-theme-dot" style="background:#525252"></span>
+                <button class="clay-theme-menu-item" data-style="grey" role="menuitemradio" aria-checked="false">
+                    <span class="clay-theme-dot" aria-hidden="true" style="background:#525252"></span>
                     Soft Grey
                 </button>
 
@@ -123,7 +128,8 @@
         <!-- Logout -->
         <a href="#" id="logoutAction"
            class="clay-btn clay-btn--icon"
-           title="Cerrar Sesión">
+           title="Cerrar Sesión"
+           aria-label="Cerrar sesión">
             <span class="fa fa-power-off"></span>
         </a>
     </div>
@@ -141,14 +147,15 @@
                 </div>
 
                 <div class="nav-group">
-                    <div class="nav-item toggle-submenu">
+                    <div class="nav-item toggle-submenu" role="button" tabindex="0"
+                         aria-expanded="false" aria-controls="submenu-emisores">
                         <span>Empresas Emisoras</span>
                         <svg class="nav-arrow" viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="2.5">
+                             stroke="currentColor" stroke-width="2.5" aria-hidden="true">
                             <path d="m6 9 6 6 6-6"/>
                         </svg>
                     </div>
-                    <div class="nav-sub-list">
+                    <div class="nav-sub-list" id="submenu-emisores">
                         <a href="javascript:void(0)"
                            hx-get="/app/emisores/view/list"
                            hx-target="#main-content"
@@ -175,14 +182,15 @@
                 </div>
 
                 <div class="nav-group">
-                    <div class="nav-item toggle-submenu">
+                    <div class="nav-item toggle-submenu" role="button" tabindex="0"
+                         aria-expanded="false" aria-controls="submenu-comprobantes">
                         <span>Comprobantes</span>
                         <svg class="nav-arrow" viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="2.5">
+                             stroke="currentColor" stroke-width="2.5" aria-hidden="true">
                             <path d="m6 9 6 6 6-6"/>
                         </svg>
                     </div>
-                    <div class="nav-sub-list">
+                    <div class="nav-sub-list" id="submenu-comprobantes">
                         <a href="/emisor/0/documentos"
                            hx-get="/emisor/0/documentos"
                            hx-target="#main-content"
@@ -233,6 +241,24 @@
     const mainContent = document.getElementById('main-content');
     const overlay = document.getElementById('sidebarOverlay');
 
+    function syncMenuState() {
+        const desktop = window.innerWidth > 800;
+        const expanded = desktop
+            ? !sidebar.classList.contains('is-hidden')
+            : sidebar.classList.contains('mobile-open');
+        menuToggle.setAttribute('aria-expanded', String(expanded));
+        menuToggle.setAttribute('aria-label', expanded ? 'Cerrar menú' : 'Abrir menú');
+    }
+
+    function closeMobileMenu() {
+        sidebar.classList.remove('mobile-open');
+        overlay.classList.remove('is-active');
+        syncMenuState();
+    }
+
+    syncMenuState();
+    window.addEventListener('resize', syncMenuState);
+
     menuToggle.addEventListener('click', () => {
         if (window.innerWidth > 800) {
             sidebar.classList.toggle('is-hidden');
@@ -241,27 +267,34 @@
             sidebar.classList.toggle('mobile-open');
             overlay.classList.toggle('is-active');
         }
+        syncMenuState();
     });
 
-    overlay.addEventListener('click', () => {
-        sidebar.classList.remove('mobile-open');
-        overlay.classList.remove('is-active');
-    });
+    overlay.addEventListener('click', closeMobileMenu);
 
     document.addEventListener('click', (event) => {
         const toggleBtn = event.target.closest('.toggle-submenu');
         if (toggleBtn) {
             const parent = toggleBtn.parentElement;
-            parent.classList.toggle('is-open');
+            const open = !parent.classList.contains('is-open');
+            parent.classList.toggle('is-open', open);
+            toggleBtn.setAttribute('aria-expanded', String(open));
             return;
         }
 
         const navLink = event.target.closest('#sidebar a');
-        if (navLink) {
-            if (overlay && overlay.classList.contains('is-active')) {
-                sidebar.classList.remove('mobile-open');
-                overlay.classList.remove('is-active');
-            }
+        if (navLink && overlay && overlay.classList.contains('is-active')) {
+            closeMobileMenu();
+        }
+    });
+
+    // Enter/Space sobre los toggles de submenú
+    document.addEventListener('keydown', (event) => {
+        const toggleBtn = event.target.closest('.toggle-submenu');
+        if (!toggleBtn) return;
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            toggleBtn.click();
         }
     });
 

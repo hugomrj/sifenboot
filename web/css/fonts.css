@@ -1,0 +1,11 @@
+/* ============================================================
+   fonts.css · fuentes locales de Sifenboot
+   Familjen Grotesk (display) · subset latin, variable 500–700
+   ============================================================ */
+@font-face {
+  font-family: "Familjen Grotesk";
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("/css/fonts/familjen-grotesk-latin.woff2") format("woff2");
+}

@@ -6,6 +6,11 @@ function showAlert(message, type = 'info', containerSelector = 'body') {
     // Mantenemos tus clases originales + una clase nueva 'alert-floating'
     alertDiv.className = `alert alert-${type} alert-floating`;
 
+    const isError = type === 'error' || type === 'danger';
+    alertDiv.setAttribute('role', isError ? 'alert' : 'status');
+    alertDiv.setAttribute('aria-live', isError ? 'assertive' : 'polite');
+    alertDiv.setAttribute('aria-atomic', 'true');
+
     alertDiv.innerHTML = `
         <div style="display: flex; align-items: center; gap: 12px; width: 100%;">
             <span>${message}</span>

@@ -138,13 +138,23 @@
 
         // Marcar items del menú como activos
         document.querySelectorAll('[data-style]').forEach(function (el) {
-            el.classList.toggle('is-active', el.dataset.style === style);
+            var active = el.dataset.style === style;
+            el.classList.toggle('is-active', active);
+            el.setAttribute('aria-checked', active ? 'true' : 'false');
         });
 
-        // Actualizar ícono del botón modo (si existe)
+        // Actualizar ícono y estado del botón modo (si existe)
         const qtIcon = document.getElementById('qtIcon');
         if (qtIcon) {
             qtIcon.className = 'fa ' + (theme === 'light' ? 'fa-moon-o' : 'fa-sun-o');
+        }
+        const btnTheme = document.getElementById('quickTheme');
+        if (btnTheme) {
+            var isDark = theme === 'dark';
+            var themeLabel = isDark ? 'Activar modo claro' : 'Activar modo oscuro';
+            btnTheme.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+            btnTheme.setAttribute('aria-label', themeLabel);
+            btnTheme.setAttribute('title', themeLabel);
         }
 
         // Emitir evento para que otros componentes reaccionen
@@ -254,18 +264,45 @@
         if (btnStyle && menu && !btnStyle.dataset.bound) {
             btnStyle.dataset.bound = '1';
 
+            function menuItems() {
+                return Array.prototype.slice.call(
+                    menu.querySelectorAll('[role="menuitem"], [role="menuitemradio"]')
+                ).filter(function (el) { return el.offsetParent !== null; });
+            }
+
+            function setMenuOpen(open, moveFocus) {
+                menu.classList.toggle('is-open', open);
+                btnStyle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                if (open) {
+                    if (moveFocus) {
+                        const first = menu.querySelector('[role="menuitemradio"]');
+                        if (first) first.focus();
+                    }
+                } else if (moveFocus) {
+                    btnStyle.focus();
+                }
+            }
+
             // Abrir/cerrar menú
             btnStyle.addEventListener('click', function (e) {
                 e.preventDefault();
                 e.stopPropagation();
-                menu.classList.toggle('is-open');
+                setMenuOpen(!menu.classList.contains('is-open'), true);
+            });
+
+            // Escape desde el disparador
+            btnStyle.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && menu.classList.contains('is-open')) {
+                    e.preventDefault();
+                    setMenuOpen(false, true);
+                }
             });
 
             // Click en item
             menu.querySelectorAll('[data-style]').forEach(function (item) {
                 item.addEventListener('click', function () {
                     setStyle(this.dataset.style);
-                    menu.classList.remove('is-open');
+                    setMenuOpen(false, true);
                 });
             });
 
@@ -274,20 +311,47 @@
             if (resetBtn) {
                 resetBtn.addEventListener('click', function () {
                     resetToTenantDefault();
-                    menu.classList.remove('is-open');
+                    setMenuOpen(false, true);
                 });
             }
 
-            // Cerrar al click fuera
-            document.addEventListener('click', function (e) {
-                if (!menu.contains(e.target) && !btnStyle.contains(e.target)) {
-                    menu.classList.remove('is-open');
+            // Navegación por teclado dentro del menú
+            menu.addEventListener('keydown', function (e) {
+                const items = menuItems();
+                if (!items.length) return;
+                const index = items.indexOf(document.activeElement);
+
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    items[(index + 1) % items.length].focus();
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    items[(index - 1 + items.length) % items.length].focus();
+                } else if (e.key === 'Home') {
+                    e.preventDefault();
+                    items[0].focus();
+                } else if (e.key === 'End') {
+                    e.preventDefault();
+                    items[items.length - 1].focus();
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    setMenuOpen(false, true);
                 }
             });
 
-            // Cerrar con Escape
-            document.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape') menu.classList.remove('is-open');
+            // Cerrar al click fuera
+            document.addEventListener('click', function (e) {
+                if (!menu.classList.contains('is-open')) return;
+                if (!menu.contains(e.target) && !btnStyle.contains(e.target)) {
+                    setMenuOpen(false, false);
+                }
+            });
+
+            // Cerrar al salir con Tab
+            menu.addEventListener('focusout', function (e) {
+                if (!menu.contains(e.relatedTarget) && e.relatedTarget !== btnStyle) {
+                    setMenuOpen(false, false);
+                }
             });
         }
 

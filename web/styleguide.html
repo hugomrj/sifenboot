@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es" class="tx-light" data-tenant-style="teal">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sifenboot · Styleguide</title>
+
+    <!-- Anti-FOUC: aplicar tema guardado antes de pintar -->
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('tx-theme') || 'light';
+                var s = localStorage.getItem('tx-style');
+                var cls = 'tx-' + t;
+                if (s && s !== 'teal') cls += ' tx-' + s;
+                document.documentElement.className = cls;
+            } catch (e) { /* localStorage bloqueado */ }
+        })();
+    </script>
+
+    <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/css/vendor/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="/css/clay.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        body { margin: 0; }
+
+        .sg-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 12px 24px;
+            background: var(--clay-surface-card);
+            border-bottom: 1px solid var(--clay-border);
+        }
+        .sg-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font: 700 15px/1.2 var(--clay-display);
+        }
+        .sg-brand .clay-brand-mark { width: 34px; height: 34px; font-size: 12px; border-radius: 10px; }
+        .sg-main { max-width: 1180px; margin: 0 auto; padding: 36px 24px 72px; }
+        .sg-intro { max-width: 720px; margin-bottom: 40px; }
+        .sg-intro h1 { margin: 0 0 8px; font: 700 32px/1.1 var(--clay-display); letter-spacing: -.02em; }
+        .sg-intro p { margin: 0; color: var(--clay-text-2); font-size: 15px; line-height: 1.6; }
+
+        .sg-section { margin-bottom: 52px; }
+        .sg-section > h2 {
+            margin: 0 0 6px;
+            font: 700 24px/1.2 var(--clay-display);
+            letter-spacing: -.01em;
+        }
+        .sg-section > p { margin: 0 0 20px; color: var(--clay-text-2); font-size: 13px; line-height: 1.5; }
+        .sg-label {
+            display: block;
+            margin: 0 0 8px;
+            color: var(--clay-text-3);
+            font: 700 10px/1.2 var(--clay-font);
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .sg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+        .sg-grid--wide { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+        .sg-card { background: var(--clay-surface-card); border: 1px solid var(--clay-border); border-radius: var(--clay-r); padding: 20px; }
+        .sg-card--sunken { background: var(--clay-surface-sunken); }
+        .sg-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .sg-stack { display: flex; flex-direction: column; gap: 12px; }
+        .sg-divider { height: 1px; background: var(--clay-border); margin: 16px 0; }
+
+        .sg-swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+        .sg-swatch {
+            min-height: 78px;
+            padding: 10px;
+            border: 1px solid var(--clay-border);
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            gap: 2px;
+            font: 600 11px/1.3 var(--clay-font);
+        }
+        .sg-swatch code { font: 500 10px/1.3 var(--clay-mono); opacity: .8; }
+
+        .sg-type-h1 { margin: 0 0 4px; font: 700 34px/1.1 var(--clay-display); letter-spacing: -.02em; }
+        .sg-type-h2 { margin: 0 0 4px; font: 700 24px/1.2 var(--clay-display); }
+        .sg-type-h3 { margin: 0 0 4px; font: 700 18px/1.3 var(--clay-display); }
+        .sg-type-body { margin: 0 0 4px; font: 400 14px/1.6 var(--clay-font); }
+        .sg-type-2 { margin: 0 0 4px; color: var(--clay-text-2); font-size: 13px; }
+        .sg-type-3 { margin: 0; color: var(--clay-text-3); font-size: 12px; }
+
+        .sg-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .sg-table th { padding: 10px 12px; text-align: left; color: var(--clay-text-2); font-size: 10px; text-transform: uppercase; letter-spacing: .06em; background: var(--clay-surface-sunken); }
+        .sg-table td { padding: 12px; border-top: 1px solid var(--clay-border); }
+
+        .sg-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .sg-note { margin-top: 10px; color: var(--clay-text-3); font-size: 11px; }
+    </style>
+</head>
+<body>
+
+<header class="sg-header">
+    <div class="sg-brand">
+        <span class="clay-brand-mark">SB</span>
+        <span>Styleguide</span>
+    </div>
+
+    <div class="clay-theme-switcher">
+        <button type="button" class="clay-btn clay-btn--icon" id="quickTheme"
+                aria-label="Activar modo oscuro" aria-pressed="false">
+            <span class="fa fa-moon-o" id="qtIcon" aria-hidden="true"></span>
+        </button>
+
+        <button type="button" class="clay-btn clay-btn--icon" id="quickStyle"
+                aria-label="Cambiar paleta de colores"
+                aria-haspopup="true" aria-expanded="false" aria-controls="styleMenu">
+            <span>✎</span>
+        </button>
+
+        <div class="clay-theme-menu" id="styleMenu" role="menu" aria-labelledby="quickStyle">
+            <button class="clay-theme-menu-item" data-style="teal" role="menuitemradio" aria-checked="false">
+                <span class="clay-theme-dot" aria-hidden="true" style="background:#0e7c76"></span> Teal Clay
+            </button>
+            <button class="clay-theme-menu-item" data-style="blue" role="menuitemradio" aria-checked="false">
+                <span class="clay-theme-dot" aria-hidden="true" style="background:#2563eb"></span> Blue Soft
+            </button>
+            <button class="clay-theme-menu-item" data-style="violet" role="menuitemradio" aria-checked="false">
+                <span class="clay-theme-dot" aria-hidden="true" style="background:#7c3aed"></span> Violet Mist
+            </button>
+            <button class="clay-theme-menu-item" data-style="rose" role="menuitemradio" aria-checked="false">
+                <span class="clay-theme-dot" aria-hidden="true" style="background:#b8324a"></span> Rose Clay
+            </button>
+            <button class="clay-theme-menu-item" data-style="amber" role="menuitemradio" aria-checked="false">
+                <span class="clay-theme-dot" aria-hidden="true" style="background:#92600a"></span> Amber Sand
+            </button>
+            <button class="clay-theme-menu-item" data-style="grey" role="menuitemradio" aria-checked="false">
+                <span class="clay-theme-dot" aria-hidden="true" style="background:#525252"></span> Soft Grey
+            </button>
+        </div>
+    </div>
+</header>
+
+<main class="sg-main">
+    <div class="sg-intro">
+        <h1>Clay UI · living styleguide</h1>
+        <p>Los mismos tokens y componentes que usa Sifenboot. Cambiá paleta y modo arriba para revisar los 12 contextos; todo lo que ves acá sale de <code>clay.css</code> y <code>style.css</code>, sin estilos duplicados.</p>
+    </div>
+
+    <section class="sg-section" id="tokens">
+        <h2>Superficies, texto y acento</h2>
+        <p>Cada tema define estos tokens semánticos. Los componentes no conocen colores de marca: consumen estos roles.</p>
+
+        <div class="sg-swatches">
+            <div class="sg-swatch" style="background:var(--clay-surface-page);color:var(--clay-text-1)">
+                surface-page <code>--clay-surface-page</code>
+            </div>
+            <div class="sg-swatch" style="background:var(--clay-surface-card);color:var(--clay-text-1)">
+                surface-card <code>--clay-surface-card</code>
+            </div>
+            <div class="sg-swatch" style="background:var(--clay-surface-raised);color:var(--clay-text-1)">
+                surface-raised <code>--clay-surface-raised</code>
+            </div>
+            <div class="sg-swatch" style="background:var(--clay-surface-sunken);color:var(--clay-text-1)">
+                surface-sunken <code>--clay-surface-sunken</code>
+            </div>
+            <div class="sg-swatch" style="background:var(--clay-accent);color:var(--clay-on-accent)">
+                accent <code>--clay-accent</code>
+            </div>
+            <div class="sg-swatch" style="background:var(--clay-action);color:var(--clay-on-action)">
+                action <code>--clay-action</code>
+            </div>
+            <div class="sg-swatch" style="background:var(--clay-accent-tint);color:var(--clay-accent-ink)">
+                accent-tint <code>--clay-accent-tint</code>
+            </div>
+            <div class="sg-swatch" style="background:var(--clay-surface-card);color:var(--clay-text-2);border-color:var(--clay-border)">
+                border / text-2 <code>--clay-border</code>
+            </div>
+        </div>
+
+        <div class="sg-grid" style="margin-top:16px">
+            <div class="sg-card">
+                <span class="sg-label">Texto</span>
+                <p class="sg-type-body">Texto principal sobre la superficie.</p>
+                <p class="sg-type-2">Texto secundario para ayudas y subtítulos.</p>
+                <p class="sg-type-3">Texto terciario para metadatos.</p>
+            </div>
+            <div class="sg-card">
+                <span class="sg-label">Estados</span>
+                <div class="sg-row">
+                    <span class="clay-badge clay-badge--success">Éxito</span>
+                    <span class="clay-badge clay-badge--warning">Aviso</span>
+                    <span class="clay-badge clay-badge--danger">Error</span>
+                    <span class="clay-badge clay-badge--info">Info</span>
+                </div>
+                <p class="sg-note">Los fondos de estado se mezclan con la superficie del tema activo.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="sg-section" id="tipografia">
+        <h2>Tipografía</h2>
+        <p>Display para títulos, sans para interfaz. Las jerarquías visibles usan las mismas familias en toda la app.</p>
+        <div class="sg-card">
+            <h1 class="sg-type-h1">Título display</h1>
+            <h2 class="sg-type-h2">Título de sección</h2>
+            <h3 class="sg-type-h3">Título de tarjeta</h3>
+            <div class="sg-divider"></div>
+            <p class="sg-type-body">Cuerpo de texto principal. El sistema usa tamaños compactos porque la mayoría de las pantallas son formularios y tablas de administración.</p>
+            <p class="sg-type-2">Texto secundario: descripciones, ayudas y metadatos.</p>
+            <p class="sg-type-3">Texto terciario: placeholders y detalles de baja jerarquía.</p>
+            <div class="sg-divider"></div>
+            <code class="clay-code">--clay-display: "Familjen Grotesk", sans-serif;
+--clay-font: "Oracle Sans", "Helvetica Neue", Arial, sans-serif;</code>
+        </div>
+    </section>
+
+    <section class="sg-section" id="botones">
+        <h2>Botones</h2>
+        <p>Una sola acción principal por vista. El resto se resuelve con ghost, dark o danger según el contexto.</p>
+        <div class="sg-grid sg-grid--wide">
+            <div class="sg-card">
+                <span class="sg-label">Jerarquía</span>
+                <div class="sg-actions">
+                    <button class="clay-btn clay-btn--primary">Guardar cambios</button>
+                    <button class="clay-btn clay-btn--ghost">Cancelar</button>
+                    <button class="clay-btn clay-btn--dark">Acción oscura</button>
+                    <button class="clay-btn clay-btn--danger">Eliminar</button>
+                </div>
+                <div class="sg-divider"></div>
+                <span class="sg-label">Tamaños e iconos</span>
+                <div class="sg-actions">
+                    <button class="clay-btn clay-btn--primary clay-btn--sm">Pequeño</button>
+                    <button class="clay-btn clay-btn--lg">Grande</button>
+                    <button class="clay-btn clay-btn--icon" aria-label="Marcar favorito">★</button>
+                    <button class="clay-btn" disabled>Deshabilitado</button>
+                </div>
+            </div>
+            <div class="sg-card">
+                <span class="sg-label">Bloque y uso en formularios</span>
+                <button class="clay-btn clay-btn--primary clay-btn--block">
+                    <span aria-hidden="true">✓</span> Guardar configuración
+                </button>
+                <div class="sg-divider"></div>
+                <div class="sg-actions">
+                    <button class="clay-btn clay-btn--ghost clay-btn--sm">Volver al listado</button>
+                    <button class="clay-btn clay-btn--primary clay-btn--sm">Guardar</button>
+                </div>
+                <p class="sg-note">El foco de teclado usa el anillo del acento. Probá Tab.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="sg-section" id="formularios">
+        <h2>Formularios</h2>
+        <p>Labels siempre visibles, placeholder con contraste AA, foco con anillo de acento y error de validación con estado semántico.</p>
+        <div class="sg-grid sg-grid--wide">
+            <div class="sg-card">
+                <span class="sg-label">Campos</span>
+                <div class="sg-stack">
+                    <div class="clay-field">
+                        <label class="clay-label" for="sg-input">Razón social</label>
+                        <input class="clay-input" id="sg-input" placeholder="Nombre legal de la empresa">
+                    </div>
+                    <div class="clay-field">
+                        <label class="clay-label" for="sg-select">Tipo contribuyente</label>
+                        <select class="clay-select" id="sg-select">
+                            <option>Persona Física</option>
+                            <option>Persona Jurídica</option>
+                        </select>
+                    </div>
+                    <div class="clay-field">
+                        <label class="clay-label" for="sg-textarea">Observaciones</label>
+                        <textarea class="clay-textarea" id="sg-textarea" placeholder="Opcional"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="sg-card">
+                <span class="sg-label">Estados y controles</span>
+                <div class="sg-stack">
+                    <div class="clay-field">
+                        <label class="clay-label" for="sg-error">RUC</label>
+                        <input class="clay-input is-invalid" id="sg-error" value="8000000" aria-invalid="true" aria-describedby="sg-error-help">
+                        <p class="clay-help clay-help--error" id="sg-error-help">El RUC debe tener 8 dígitos.</p>
+                    </div>
+                    <div class="clay-field">
+                        <label class="clay-label" for="sg-ok">Código</label>
+                        <input class="clay-input" id="sg-ok" value="sinespacios">
+                        <p class="clay-help">Solo letras, números y guiones.</p>
+                    </div>
+                    <div class="clay-input-group">
+                        <input class="clay-input" placeholder="Buscar empresa">
+                        <button class="clay-btn" type="button">Buscar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sg-card" style="margin-top:16px">
+            <span class="sg-label">Selección</span>
+            <div class="sg-row">
+                <label class="clay-checkbox">
+                    <input type="checkbox" checked>
+                    <span class="clay-checkbox-box">✓</span>
+                    Recordarme
+                </label>
+                <label class="clay-switch">
+                    <input type="checkbox" checked>
+                    <span class="clay-switch-track"></span>
+                    Activo
+                </label>
+                <label class="clay-switch">
+                    <input type="checkbox">
+                    <span class="clay-switch-track"></span>
+                    Inactivo
+                </label>
+            </div>
+        </div>
+    </section>
+
+    <section class="sg-section" id="feedback">
+        <h2>Feedback</h2>
+        <p>Badges, alertas y progreso comparten los mismos tokens de estado, así que acompañan cualquier paleta.</p>
+        <div class="sg-grid sg-grid--wide">
+            <div class="sg-card">
+                <span class="sg-label">Badges</span>
+                <div class="sg-row">
+                    <span class="clay-badge">Nuevo</span>
+                    <span class="clay-badge clay-badge--solid">Activo</span>
+                    <span class="clay-badge clay-badge--outline">Borrador</span>
+                    <span class="clay-badge clay-badge--success">Aprobado</span>
+                    <span class="clay-badge clay-badge--warning">Pendiente</span>
+                    <span class="clay-badge clay-badge--danger">Rechazado</span>
+                    <span class="clay-badge clay-badge--info">Info</span>
+                </div>
+                <div class="sg-divider"></div>
+                <span class="sg-label">Avatares</span>
+                <div class="sg-row">
+                    <span class="clay-avatar">AB</span>
+                    <span class="clay-avatar clay-avatar--lg">CD</span>
+                    <span class="clay-avatar clay-avatar--peach">EF</span>
+                    <span class="clay-avatar clay-avatar--sand">GH</span>
+                </div>
+            </div>
+            <div class="sg-card">
+                <span class="sg-label">Alertas</span>
+                <div class="sg-stack">
+                    <div class="clay-alert clay-alert--info">Información del sistema.</div>
+                    <div class="clay-alert clay-alert--success">Operación completada.</div>
+                    <div class="clay-alert clay-alert--warning">Revisá los datos antes de continuar.</div>
+                    <div class="clay-alert clay-alert--danger">No se pudo guardar el emisor.</div>
+                </div>
+            </div>
+        </div>
+        <div class="sg-card" style="margin-top:16px">
+            <span class="sg-label">Progreso</span>
+            <div class="clay-progress"><div class="clay-progress-bar" style="width:64%"></div></div>
+        </div>
+    </section>
+
+    <section class="sg-section" id="datos">
+        <h2>Datos</h2>
+        <p>Tablas y paginación usan las superficies y el acento del tema activo.</p>
+        <div class="sg-card">
+            <div class="clay-table-wrapper">
+                <table class="clay-table">
+                    <thead>
+                        <tr><th>RUC</th><th>Razón social</th><th>Estado</th><th class="is-actions">Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>80000000-0</td>
+                            <td>Empresa Demo S.A.</td>
+                            <td><span class="clay-badge clay-badge--success">Aprobado</span></td>
+                            <td class="is-actions">
+                                <button class="clay-btn clay-btn--icon action-view" aria-label="Ver">👁</button>
+                                <button class="clay-btn clay-btn--icon action-edit" aria-label="Editar">✎</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>80000001-2</td>
+                            <td>Otra Empresa S.A.</td>
+                            <td><span class="clay-badge clay-badge--warning">Pendiente</span></td>
+                            <td class="is-actions">
+                                <button class="clay-btn clay-btn--icon action-view" aria-label="Ver">👁</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="clay-pagination">
+                <span class="clay-pagination-info">Mostrando 1–2 de 2</span>
+                <ul class="clay-pagination-list">
+                    <li><a href="#" aria-label="Página anterior">‹</a></li>
+                    <li><span class="is-current" aria-current="page">1</span></li>
+                    <li><a href="#">2</a></li>
+                    <li><a href="#" aria-label="Página siguiente">›</a></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="sg-section" id="navegacion">
+        <h2>Navegación y chips</h2>
+        <p>Los chips filtran; los botones navegan. Las etiquetas cortas y consistentes se leen más rápido.</p>
+        <div class="sg-card">
+            <div class="sg-row">
+                <span class="clay-chip is-active">Todas</span>
+                <span class="clay-chip">Aprobadas</span>
+                <span class="clay-chip">Pendientes</span>
+                <span class="clay-chip">Rechazadas</span>
+            </div>
+            <div class="sg-divider"></div>
+            <div class="sg-row">
+                <button class="clay-btn clay-btn--ghost clay-btn--sm">‹ Anterior</button>
+                <button class="clay-btn clay-btn--ghost clay-btn--sm">Siguiente ›</button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script src="/js/clay-theme.js" defer></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        if (window.clayTheme) {
+            window.clayTheme.init(document.documentElement.dataset.tenantStyle || 'teal');
+        }
+    });
+</script>
+</body>
+</html>

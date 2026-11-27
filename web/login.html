@@ -9,10 +9,10 @@
     <title>Sifenboot · Iniciar Sesión</title>
 
     <!-- Fuente display de Clay -->
-    <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/fonts.css">
 
     <!-- Font Awesome 4.7 (requerido por Clay) -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="/css/vendor/font-awesome/css/font-awesome.min.css">
 
     <!-- Clay CSS (librería) -->
     <link rel="stylesheet" th:href="@{/css/clay.css}" href="/css/clay.css">
@@ -54,7 +54,7 @@
             <p class="login-subtitle">Iniciar sesión en el panel</p>
         </div>
 
-        <form id="loginForm" autocomplete="off" class="login-form">
+        <form id="loginForm" class="login-form">
             <div class="clay-field">
                 <label for="username" class="clay-label">Usuario</label>
                 <input type="text"
@@ -62,6 +62,7 @@
                        name="username"
                        class="clay-input"
                        placeholder="usuario"
+                       autocomplete="username"
                        required
                        autofocus>
             </div>
@@ -73,6 +74,7 @@
                        name="password"
                        class="clay-input"
                        placeholder="••••••••"
+                       autocomplete="current-password"
                        required>
             </div>
 
