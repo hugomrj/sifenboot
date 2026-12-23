@@ -1,0 +1,203 @@
+/* ============================================================
+   Vanilla Select · adaptado a Clay (Sifenboot)
+   Reemplaza visualmente el <select> nativo; el valor sigue
+   viviendo en el select original para formularios y HTMX.
+   ============================================================ */
+
+.vanilla-select-wrapper {
+  --vs-bg: var(--clay-surface-sunken);
+  --vs-text: var(--clay-text-1);
+  --vs-placeholder: var(--clay-text-2);
+  --vs-border: var(--clay-border);
+  --vs-border-hover: var(--clay-accent);
+  --vs-border-focus: var(--clay-focus);
+  --vs-radius: var(--clay-r-sm);
+  --vs-option-hover-bg: var(--clay-hover);
+  --vs-selected-bg: var(--clay-accent-tint);
+  --vs-selected-text: var(--clay-accent-ink);
+  --vs-focus-ring: 0 0 0 3px color-mix(in srgb, var(--clay-focus) 22%, transparent);
+  --vs-dropdown-bg: var(--clay-surface-popover);
+  --vs-dropdown-shadow: var(--clay-shadow-raised);
+  --vs-height: 44px;
+  --vs-font-size: 14px;
+  --vs-max-height: 280px;
+
+  position: relative;
+  width: 100%;
+  font-family: var(--clay-font);
+  box-sizing: border-box;
+}
+
+.vanilla-select-wrapper select.vanilla-select-original {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.vs-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--vs-height);
+  padding: 0 16px;
+  font-size: var(--vs-font-size);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--vs-text);
+  background-color: var(--vs-bg);
+  border: 1px solid var(--vs-border);
+  border-radius: var(--vs-radius);
+  box-shadow: none;
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s, background-color .15s;
+  box-sizing: border-box;
+}
+
+.vs-control:hover { border-color: var(--vs-border-hover); }
+
+.vs-control:focus-visible,
+.vanilla-select-wrapper.is-open .vs-control {
+  outline: none;
+  border-color: var(--vs-border-focus);
+  background-color: var(--clay-surface-raised);
+  box-shadow: var(--vs-focus-ring);
+}
+
+html.tx-dark .vs-control:focus-visible,
+html.tx-dark .vanilla-select-wrapper.is-open .vs-control {
+  background-color: color-mix(in srgb, var(--clay-surface-card) 60%, var(--clay-surface-page) 40%);
+}
+
+.vs-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vs-value.vs-placeholder { color: var(--vs-placeholder); }
+
+.vs-arrow {
+  flex: none;
+  color: var(--vs-placeholder);
+  font-size: 10px;
+  transition: transform .2s ease;
+}
+
+.vanilla-select-wrapper.is-open .vs-arrow { transform: rotate(180deg); }
+
+.vs-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  max-height: var(--vs-max-height);
+  overflow-y: auto;
+  background-color: var(--vs-dropdown-bg);
+  border: 1px solid var(--vs-border);
+  border-radius: var(--vs-radius);
+  box-shadow: var(--vs-dropdown-shadow);
+  box-sizing: border-box;
+}
+
+.vanilla-select-wrapper.is-open .vs-dropdown {
+  display: block;
+  animation: vs-fade-in .15s ease-out;
+}
+
+@keyframes vs-fade-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.vs-search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px;
+  background-color: var(--vs-dropdown-bg);
+  border-bottom: 1px solid var(--vs-border);
+}
+
+.vs-search input {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--vs-border);
+  outline: none;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--clay-text-1);
+  background: var(--clay-surface-sunken);
+  box-shadow: none;
+  box-sizing: border-box;
+}
+
+.vs-search input::placeholder { color: var(--clay-text-2); }
+
+.vs-options {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+}
+
+.vs-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  color: var(--vs-text);
+  cursor: pointer;
+  transition: background-color .1s;
+}
+
+.vs-option:hover,
+.vs-option.is-active { background-color: var(--vs-option-hover-bg); }
+
+.vs-option.is-selected {
+  background-color: var(--vs-selected-bg);
+  color: var(--vs-selected-text);
+  font-weight: 600;
+}
+
+.vs-option.is-hidden { display: none; }
+
+.vs-group {
+  color: var(--clay-text-3);
+  font-size: .78em;
+  white-space: nowrap;
+}
+
+.vs-no-results {
+  padding: 12px;
+  color: var(--vs-placeholder);
+  font-style: italic;
+  text-align: center;
+  font-size: 13px;
+}
+
+.vanilla-select-wrapper.is-invalid .vs-control {
+  border-color: var(--clay-danger);
+  box-shadow: 0 0 0 2px var(--clay-danger-border);
+}
+
+.vanilla-select-wrapper.is-disabled {
+  opacity: .6;
+  pointer-events: none;
+}
+
+.vanilla-select-wrapper.is-disabled .vs-control { cursor: default; }
+
+/* Evita que el dropdown quede debajo de la tarjeta siguiente */
+.clay-card:has(.vanilla-select-wrapper.is-open) {
+  position: relative;
+  z-index: 30;
+}

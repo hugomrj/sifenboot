@@ -14,23 +14,21 @@
     <!-- Font Awesome 4.7 (usado por theme switcher y botones) -->
     <link rel="stylesheet" href="/css/vendor/font-awesome/css/font-awesome.min.css">
 
-    <!-- Choices.js -->
-    <link rel="stylesheet" href="/css/vendor/choices/choices.min.css" />
-
     <!-- Clay CSS (librería) -->
     <link rel="stylesheet" th:href="@{/css/clay.css}" href="/css/clay.css">
 
     <!-- App CSS (layout) -->
     <link rel="stylesheet" th:href="@{/css/style.css}" href="/css/style.css">
 
+    <!-- Vanilla Select (reemplazo del select nativo) -->
+    <link rel="stylesheet" href="/css/vanilla-select.css">
+
     <!-- HTMX -->
     <script th:src="@{/js/htmx.min.js}" src="/js/htmx.min.js"></script>
 
-    <!-- Choices.js -->
-    <script src="/js/vendor/choices/choices.min.js"></script>
-
     <!-- Scripts propios -->
     <script th:src="@{/js/clay-theme.js}" defer></script>
+    <script th:src="@{/js/vanilla-select.js}" defer></script>
     <script th:src="@{/js/ui-utils.js}"></script>
     <script th:src="@{/js/auth.js}"></script>
 
@@ -156,28 +154,30 @@
                         </svg>
                     </div>
                     <div class="nav-sub-list" id="submenu-emisores">
-                        <a href="javascript:void(0)"
-                           hx-get="/app/emisores/view/list"
-                           hx-target="#main-content"
-                           hx-swap="innerHTML"
-                           class="nav-sub-item">
-                            Listado de Empresas
-                        </a>
+                        <div class="nav-sub-inner">
+                            <a href="javascript:void(0)"
+                               hx-get="/app/emisores/view/list"
+                               hx-target="#main-content"
+                               hx-swap="innerHTML"
+                               class="nav-sub-item">
+                                Listado de Empresas
+                            </a>
 
-                        <a href="javascript:void(0)"
-                           hx-get="/app/certificados/view/form"
-                           hx-target="#main-content"
-                           class="nav-sub-item">
-                            Certificado Digital
-                        </a>
+                            <a href="javascript:void(0)"
+                               hx-get="/app/certificados/view/form"
+                               hx-target="#main-content"
+                               class="nav-sub-item">
+                                Certificado Digital
+                            </a>
 
-                        <a href="javascript:void(0)"
-                           hx-get="/app/schema/usuarios/view"
-                           hx-target="#main-content"
-                           hx-swap="innerHTML"
-                           class="nav-sub-item">
-                            Gestión de Usuarios
-                        </a>
+                            <a href="javascript:void(0)"
+                               hx-get="/app/schema/usuarios/view"
+                               hx-target="#main-content"
+                               hx-swap="innerHTML"
+                               class="nav-sub-item">
+                                Gestión de Usuarios
+                            </a>
+                        </div>
                     </div>
                 </div>
 
@@ -191,12 +191,14 @@
                         </svg>
                     </div>
                     <div class="nav-sub-list" id="submenu-comprobantes">
-                        <a href="/emisor/0/documentos"
-                           hx-get="/emisor/0/documentos"
-                           hx-target="#main-content"
-                           class="nav-sub-item">
-                            Documentos
-                        </a>
+                        <div class="nav-sub-inner">
+                            <a href="/emisor/0/documentos"
+                               hx-get="/emisor/0/documentos"
+                               hx-target="#main-content"
+                               class="nav-sub-item">
+                                Documentos
+                            </a>
+                        </div>
                     </div>
                 </div>
 
@@ -311,6 +313,68 @@
             }
         });
     }
+</script>
+
+<!-- Estado activo del menú lateral -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const navLinks = Array.from(document.querySelectorAll('#sidebar a.nav-item, #sidebar a.nav-sub-item'));
+        const navToggles = Array.from(document.querySelectorAll('#sidebar .nav-item.toggle-submenu'));
+        const allNavItems = [...navLinks, ...navToggles];
+        const homeLink = document.querySelector('#sidebar a.nav-item[href="/dashboard"]');
+
+        function normalizePath(url) {
+            if (!url || url.startsWith('javascript:')) return null;
+            try {
+                return new URL(url, window.location.origin).pathname;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function setActiveLink(link) {
+            allNavItems.forEach((item) => item.classList.toggle('active', item === link));
+        }
+
+        function setActiveByPath(path) {
+            const normalized = normalizePath(path);
+            if (!normalized) return;
+
+            if (normalized === '/emisor/resumen' && homeLink) {
+                setActiveLink(homeLink);
+                return;
+            }
+
+            const match = navLinks.find((link) =>
+                normalizePath(link.getAttribute('hx-get') || link.getAttribute('href')) === normalized
+            );
+            if (match) setActiveLink(match);
+        }
+
+        // Si cualquier acción HTMX reemplaza el contenido principal, actualizamos el ítem activo.
+        document.body.addEventListener('htmx:beforeRequest', (event) => {
+            const target = event.detail.target;
+            const elt = event.detail.elt;
+            const isMain = (target && target.id === 'main-content') || (elt && elt.id === 'main-content');
+            if (!isMain) return;
+
+            const path = event.detail.pathInfo && event.detail.pathInfo.requestPath;
+            if (path) setActiveByPath(path);
+        });
+
+        // Links normales (por ejemplo "Inicio") y fallback para navegación sin HTMX.
+        navLinks.forEach((link) => {
+            link.addEventListener('click', () => {
+                if (link.target === '_blank') return;
+                setActiveByPath(link.getAttribute('hx-get') || link.getAttribute('href'));
+            });
+        });
+
+        // Los encabezados de grupo también reflejan la selección al abrir/cerrar su submenú.
+        navToggles.forEach((toggle) => {
+            toggle.addEventListener('click', () => setActiveLink(toggle));
+        });
+    });
 </script>
 
 <!-- Puente para alertas HTMX -->

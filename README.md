@@ -195,7 +195,7 @@ Contraseña: tu_constraseña
 
 Con sesión iniciada, `/styleguide.html` muestra los tokens y componentes del sistema en las 6 paletas y sus dos modos. También está enlazado desde el sidebar del dashboard.
 
-Las fuentes (Familjen Grotesk), los iconos (Font Awesome 4.7) y Choices.js se sirven localmente desde `/css/fonts`, `/css/vendor` y `/js/vendor`, sin depender de CDN.
+Las fuentes (Familjen Grotesk) y los iconos (Font Awesome 4.7) se sirven localmente desde `/css/fonts` y `/css/vendor`, sin depender de CDN. Los selects usan el componente local `vanilla-select` (`/css/vanilla-select.css` y `/js/vanilla-select.js`).
 
 ---
 

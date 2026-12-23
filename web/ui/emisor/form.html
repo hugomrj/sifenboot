@@ -268,68 +268,13 @@
                     hx-get="/app/emisores/view/list"
                     hx-target="#main-content"
                     class="clay-btn clay-btn--ghost">
-                <span class="fa fa-arrow-left"></span>
                 <span th:text="${readOnly} ? 'Volver' : 'Cancelar'">Cancelar</span>
             </button>
             <button type="submit"
                     class="clay-btn clay-btn--primary"
                     th:if="${readOnly == null || !readOnly}">
-                <span class="fa fa-save"></span>
                 Guardar Configuración
             </button>
         </div>
     </form>
 </div>
-
-<script>
-    window.departamentoChoices = window.departamentoChoices || null;
-    window.distritoChoices = window.distritoChoices || null;
-    window.localidadChoices = window.localidadChoices || null;
-
-    function initChoices() {
-        const departamento = document.querySelector('#departamento');
-        const distrito = document.querySelector('#distrito');
-        const localidad = document.querySelector('#localidad');
-
-        if (departamento) {
-            try {
-                if (window.departamentoChoices) window.departamentoChoices.destroy();
-            } catch (e) { /* instancia huérfana tras htmx swap */ }
-            window.departamentoChoices = new Choices(departamento, {
-                searchEnabled: true,
-                itemSelectText: '',
-                shouldSort: false
-            });
-        }
-
-        if (distrito) {
-            try {
-                if (window.distritoChoices) window.distritoChoices.destroy();
-            } catch (e) { /* idem */ }
-            window.distritoChoices = new Choices(distrito, {
-                searchEnabled: true,
-                itemSelectText: '',
-                shouldSort: false
-            });
-        }
-
-        if (localidad) {
-            try {
-                if (window.localidadChoices) window.localidadChoices.destroy();
-            } catch (e) { /* idem */ }
-            window.localidadChoices = new Choices(localidad, {
-                searchEnabled: true,
-                itemSelectText: '',
-                shouldSort: false
-            });
-        }
-    }
-
-    initChoices();
-
-    // Bind único (evita listeners duplicados si el form se carga varias veces)
-    if (!window._choicesHtmxBound) {
-        window._choicesHtmxBound = true;
-        document.body.addEventListener('htmx:afterSwap', initChoices);
-    }
-</script>

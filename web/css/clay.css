@@ -523,7 +523,21 @@ html.tx-violet.tx-dark {
   --clay-shadow-action: 4px 6px 14px -4px rgba(0, 0, 0, .6), inset 1px 1px 0 rgba(255, 255, 255, .35), inset -2px -3px 6px rgba(40, 15, 80, .3);
 }
 
-/* ---------- 2.7 Estados semánticos (comunes a todas las paletas) ---------- */
+/* ---------- 2.7 Jerarquía de superficies ---------- */
+/* En light: chrome (raised) < tarjeta (blanca) < popover (blanco con sombra). */
+html:not(.tx-dark) {
+  --clay-surface-card: #ffffff;
+}
+:root {
+  --clay-surface-chrome: var(--clay-surface-raised);
+  --clay-surface-popover: #ffffff;
+}
+html.tx-dark {
+  --clay-surface-chrome: var(--clay-surface-page);
+  --clay-surface-popover: var(--clay-surface-raised);
+}
+
+/* ---------- 2.8 Estados semánticos (comunes a todas las paletas) ---------- */
 :root {
   --clay-success: #116b34;
   --clay-success-bg: color-mix(in srgb, #22c55e 16%, var(--clay-surface-card));
@@ -597,7 +611,7 @@ code {
 /* ---------- Card ---------- */
 .clay-card {
   background: var(--clay-surface-card);
-  border: 0;
+  border: 1px solid var(--clay-border);
   border-radius: var(--clay-r-lg);
   box-shadow: var(--clay-shadow-raised);
   padding: 24px;
@@ -707,10 +721,10 @@ html.tx-dark .clay-btn--dark:hover {
   display: block;
   width: 100%;
   padding: 11px 16px;
-  border: 0;
+  border: 1px solid var(--clay-border);
   border-radius: var(--clay-r-sm);
   background: var(--clay-surface-sunken);
-  box-shadow: var(--clay-shadow-inset);
+  box-shadow: none;
   color: var(--clay-text-1);
   font: 500 14px/1.4 var(--clay-font);
   font-family: inherit;
@@ -720,7 +734,8 @@ html.tx-dark .clay-btn--dark:hover {
 .clay-input::placeholder, .clay-textarea::placeholder { color: var(--clay-text-2); }
 .clay-input:focus, .clay-select:focus, .clay-textarea:focus {
   background: var(--clay-surface-raised);
-  box-shadow: var(--clay-shadow-inset), 0 0 0 3px color-mix(in srgb, var(--clay-focus) 22%, transparent);
+  border-color: var(--clay-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--clay-focus) 22%, transparent);
 }
 .clay-input:user-invalid,
 .clay-select:user-invalid,
@@ -728,7 +743,8 @@ html.tx-dark .clay-btn--dark:hover {
 .clay-input.is-invalid,
 .clay-select.is-invalid,
 .clay-textarea.is-invalid {
-  box-shadow: var(--clay-shadow-inset), 0 0 0 2px var(--clay-danger-border);
+  border-color: var(--clay-danger-border);
+  box-shadow: 0 0 0 2px var(--clay-danger-border);
 }
 .clay-input:user-invalid:focus,
 .clay-select:user-invalid:focus,
@@ -736,20 +752,33 @@ html.tx-dark .clay-btn--dark:hover {
 .clay-input.is-invalid:focus,
 .clay-select.is-invalid:focus,
 .clay-textarea.is-invalid:focus {
-  box-shadow: var(--clay-shadow-inset), 0 0 0 3px color-mix(in srgb, var(--clay-danger) 28%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--clay-danger) 28%, transparent);
 }
 .clay-textarea { min-height: 100px; resize: vertical; line-height: 1.5; }
+
+/* Sin flechas nativas en inputs numéricos */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
 
 .clay-input-group {
   display: flex;
   align-items: stretch;
+  border: 1px solid var(--clay-border);
   border-radius: var(--clay-r-sm);
   background: var(--clay-surface-sunken);
-  box-shadow: var(--clay-shadow-inset);
+  box-shadow: none;
   transition: background-color .15s, box-shadow .15s;
 }
 .clay-input-group .clay-input {
   flex: 1 1 auto;
+  border: 0;
   background: transparent;
   box-shadow: none;
   border-radius: var(--clay-r-sm) 0 0 var(--clay-r-sm);
@@ -764,7 +793,16 @@ html.tx-dark .clay-btn--dark:hover {
 .clay-input-group .clay-btn:hover { color: var(--clay-accent); background: transparent; }
 .clay-input-group:focus-within {
   background: var(--clay-surface-raised);
-  box-shadow: var(--clay-shadow-inset), 0 0 0 3px color-mix(in srgb, var(--clay-focus) 22%, transparent);
+  border-color: var(--clay-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--clay-focus) 22%, transparent);
+}
+
+/* En dark el foco queda entre card y page, distinto del input en reposo */
+html.tx-dark .clay-input:focus,
+html.tx-dark .clay-select:focus,
+html.tx-dark .clay-textarea:focus,
+html.tx-dark .clay-input-group:focus-within {
+  background: color-mix(in srgb, var(--clay-surface-card) 60%, var(--clay-surface-page) 40%);
 }
 
 /* ---------- Label & form ---------- */
@@ -1168,7 +1206,8 @@ html.tx-dark .table-wrapper-pro .clay-table thead th {
   right: 0;
   min-width: 200px;
   padding: 8px;
-  background: var(--clay-surface-raised);
+  background: var(--clay-surface-popover);
+  border: 1px solid var(--clay-border);
   border-radius: var(--clay-r);
   box-shadow: var(--clay-shadow-raised);
   z-index: 100;
